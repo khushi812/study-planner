@@ -36,13 +36,6 @@ export default function Login() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="flex justify-center mb-4">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets%2F82fdd505f94948cea711459e8aa02b19%2Fb0f89e49725c4fef824438798d97058e?format=webp&width=800&height=1200"
-              alt="StudyPlanner Logo"
-              className="h-16 w-16 object-contain"
-            />
-          </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             StudyPlanner
           </h1>
