@@ -38,7 +38,7 @@ export default function Login() {
         <div className="mb-8 text-center">
           <div className="flex justify-center mb-4">
             <img
-              src="https://cdn.builder.io/api/v1/image/assets%2Fd184cc74457542049a205d6b6ee78956%2Fd4660782c6d14f9a9168285b4a5acb3a?format=webp&width=800&height=1200"
+              src="https://cdn.builder.io/api/v1/image/assets%2F82fdd505f94948cea711459e8aa02b19%2Ff1176b21651c414ab8876f40ba9d9e52?format=webp&width=800&height=1200"
               alt="StudyPlanner Logo"
               className="h-16 w-16 object-contain"
             />
