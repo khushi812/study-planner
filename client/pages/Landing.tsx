@@ -10,7 +10,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 py-4 md:px-6 lg:px-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
             <img
-              src="https://cdn.builder.io/api/v1/image/assets%2Fd184cc74457542049a205d6b6ee78956%2Fd4660782c6d14f9a9168285b4a5acb3a?format=webp&width=800&height=1200"
+              src="https://cdn.builder.io/api/v1/image/assets%2F82fdd505f94948cea711459e8aa02b19%2Fc2e57fb1243e48e389de17e7014f2793?format=webp&width=800&height=1200"
               alt="StudyPlanner Logo"
               className="h-10 w-10 object-contain"
             />
