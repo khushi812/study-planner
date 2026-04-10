@@ -9,11 +9,9 @@ export default function Landing() {
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4 md:px-6 lg:px-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets%2F82fdd505f94948cea711459e8aa02b19%2F53f603088c2441a58cd9c49c4d07cf19?format=webp&width=800&height=1200"
-              alt="StudyPlanner Logo"
-              className="h-10 w-10 object-contain"
-            />
+            <span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              StudyPlanner
+            </span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8">
