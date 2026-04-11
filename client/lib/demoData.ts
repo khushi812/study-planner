@@ -1,4 +1,7 @@
 // Demo storage using localStorage instead of Firebase
+export type TaskCategory = "Math" | "History" | "Chemistry" | "English" | "Physics" | "Other";
+export type TaskPriority = "low" | "medium" | "high";
+
 export interface DemoTask {
   id: string;
   title: string;
@@ -6,6 +9,8 @@ export interface DemoTask {
   dueDate: Date;
   status: "pending" | "completed";
   userId: string;
+  category: TaskCategory;
+  priority: TaskPriority;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +48,8 @@ function initializeSampleTasks(userId: string) {
         dueDate: new Date(now.getTime() + 24 * 60 * 60 * 1000), // Tomorrow
         status: "pending",
         userId,
+        category: "Math",
+        priority: "high",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -53,6 +60,8 @@ function initializeSampleTasks(userId: string) {
         dueDate: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000), // In 3 days
         status: "pending",
         userId,
+        category: "History",
+        priority: "medium",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -63,6 +72,8 @@ function initializeSampleTasks(userId: string) {
         dueDate: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000), // In 5 days
         status: "pending",
         userId,
+        category: "Chemistry",
+        priority: "medium",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -73,6 +84,8 @@ function initializeSampleTasks(userId: string) {
         dueDate: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000), // Yesterday
         status: "completed",
         userId,
+        category: "English",
+        priority: "low",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -83,6 +96,8 @@ function initializeSampleTasks(userId: string) {
         dueDate: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), // In 7 days
         status: "pending",
         userId,
+        category: "Physics",
+        priority: "high",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -98,6 +113,8 @@ export function getAllTasks(): DemoTask[] {
     if (!tasks) return [];
     return JSON.parse(tasks).map((t: any) => ({
       ...t,
+      category: t.category || "Other",
+      priority: t.priority || "medium",
       dueDate: new Date(t.dueDate),
       createdAt: new Date(t.createdAt),
       updatedAt: new Date(t.updatedAt),
@@ -121,7 +138,9 @@ export function createTask(
   title: string,
   description: string,
   dueDate: Date,
-  userId: string
+  userId: string,
+  category: TaskCategory = "Other",
+  priority: TaskPriority = "medium"
 ): DemoTask {
   const task: DemoTask = {
     id: `task_${Date.now()}`,
@@ -130,6 +149,8 @@ export function createTask(
     dueDate,
     status: "pending",
     userId,
+    category,
+    priority,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { createTask, getTaskById, updateTask as updateTaskData, deleteTask } from "@/lib/demoData";
+import { createTask, getTaskById, updateTask as updateTaskData, deleteTask, TaskCategory, TaskPriority } from "@/lib/demoData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,8 @@ interface TaskData {
   title: string;
   description: string;
   dueDate: string;
+  category: TaskCategory;
+  priority: TaskPriority;
 }
 
 export default function TaskForm() {
@@ -27,6 +29,8 @@ export default function TaskForm() {
     title: "",
     description: "",
     dueDate: new Date().toISOString().split("T")[0],
+    category: "Other",
+    priority: "medium",
   });
 
   useEffect(() => {
@@ -37,6 +41,8 @@ export default function TaskForm() {
           title: task.title || "",
           description: task.description || "",
           dueDate: task.dueDate.toISOString().split("T")[0],
+          category: task.category || "Other",
+          priority: task.priority || "medium",
         });
       }
     }
@@ -55,13 +61,17 @@ export default function TaskForm() {
           title: formData.title,
           description: formData.description,
           dueDate,
+          category: formData.category,
+          priority: formData.priority,
         });
       } else {
         createTask(
           formData.title,
           formData.description,
           dueDate,
-          user.uid
+          user.uid,
+          formData.category,
+          formData.priority
         );
       }
 
@@ -121,15 +131,22 @@ export default function TaskForm() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Description</label>
+                <div className="flex justify-between items-center">
+                  <label className="text-sm font-medium text-gray-700">Description & Notes</label>
+                  <span className="text-xs text-gray-500">{formData.description.length}/500</span>
+                </div>
                 <Textarea
-                  placeholder="Add details about your task..."
+                  placeholder="Add detailed notes about your task. Include what you need to do, any resources needed, or additional information..."
                   value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  className="min-h-32 resize-none"
+                  onChange={(e) => {
+                    if (e.target.value.length <= 500) {
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                  }}
+                  className="min-h-40 resize-none border-gray-300"
+                  maxLength={500}
                 />
+                <p className="text-xs text-gray-500">Tip: Use this field for detailed notes about what needs to be done, deadlines within the task, or resources needed.</p>
               </div>
 
               <div className="space-y-2">
@@ -143,6 +160,41 @@ export default function TaskForm() {
                   required
                   className="h-11"
                 />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Category</label>
+                  <select
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value as TaskCategory })
+                    }
+                    className="w-full h-11 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Math">Math</option>
+                    <option value="History">History</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="English">English</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Priority</label>
+                  <select
+                    value={formData.priority}
+                    onChange={(e) =>
+                      setFormData({ ...formData, priority: e.target.value as TaskPriority })
+                    }
+                    className="w-full h-11 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex gap-3 pt-4">

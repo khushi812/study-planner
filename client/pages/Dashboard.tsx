@@ -79,6 +79,91 @@ export default function Dashboard() {
           </Link>
         </div>
 
+        {/* Progress Analytics */}
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Progress & Analytics</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Completion Rate */}
+            <Card className="border-0 shadow-md">
+              <CardContent className="pt-6">
+                <p className="text-sm font-medium text-gray-600 mb-4">Completion Rate</p>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-3xl font-bold text-blue-600">
+                      {tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0}%
+                    </p>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all"
+                      style={{
+                        width: `${tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500">{completedCount} of {tasks.length} tasks completed</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Tasks by Category */}
+            <Card className="border-0 shadow-md">
+              <CardContent className="pt-6">
+                <p className="text-sm font-medium text-gray-600 mb-4">Tasks by Category</p>
+                <div className="space-y-2">
+                  {Array.from(
+                    new Set(tasks.map((t) => t.category))
+                  ).map((category) => {
+                    const count = tasks.filter((t) => t.category === category).length;
+                    const percentage = Math.round((count / tasks.length) * 100);
+                    return (
+                      <div key={category} className="text-xs">
+                        <div className="flex justify-between mb-1">
+                          <span className="text-gray-700">{category}</span>
+                          <span className="text-gray-500">{count}</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-1.5">
+                          <div
+                            className="bg-purple-500 h-1.5 rounded-full"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Tasks by Priority */}
+            <Card className="border-0 shadow-md">
+              <CardContent className="pt-6">
+                <p className="text-sm font-medium text-gray-600 mb-4">Tasks by Priority</p>
+                <div className="space-y-3">
+                  {[
+                    { label: "High", color: "bg-red-500", key: "high" as const },
+                    { label: "Medium", color: "bg-yellow-500", key: "medium" as const },
+                    { label: "Low", color: "bg-green-500", key: "low" as const },
+                  ].map((priority) => {
+                    const count = tasks.filter((t) => t.priority === priority.key).length;
+                    return (
+                      <div key={priority.key} className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${priority.color}`} />
+                        <div className="flex-1">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-700">{priority.label}</span>
+                            <span className="text-gray-500">{count}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="border-0 shadow-md bg-gradient-to-br from-blue-50 to-blue-100">
@@ -143,9 +228,23 @@ export default function Dashboard() {
                         <div className="flex-1">
                           <h3 className="font-semibold text-gray-900 text-lg">{task.title}</h3>
                           <p className="text-gray-600 text-sm mt-1">{task.description}</p>
-                          <div className="mt-3 flex gap-2">
+                          <div className="mt-3 flex flex-wrap gap-2">
                             <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300">
                               Today
+                            </Badge>
+                            <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-300">
+                              {task.category}
+                            </Badge>
+                            <Badge
+                              className={`border-0 ${
+                                task.priority === "high"
+                                  ? "bg-red-100 text-red-800"
+                                  : task.priority === "medium"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-green-100 text-green-800"
+                              }`}
+                            >
+                              {task.priority === "high" ? "High" : task.priority === "medium" ? "Medium" : "Low"}
                             </Badge>
                           </div>
                         </div>
@@ -178,10 +277,24 @@ export default function Dashboard() {
                         <div className="flex-1">
                           <h3 className="font-semibold text-gray-900 text-lg">{task.title}</h3>
                           <p className="text-gray-600 text-sm mt-1">{task.description}</p>
-                          <div className="mt-3 flex gap-2">
+                          <div className="mt-3 flex flex-wrap gap-2">
                             <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-300">
-                            {formatDistanceToNow(task.dueDate, { addSuffix: true })}
-                          </Badge>
+                              {formatDistanceToNow(task.dueDate, { addSuffix: true })}
+                            </Badge>
+                            <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-300">
+                              {task.category}
+                            </Badge>
+                            <Badge
+                              className={`border-0 ${
+                                task.priority === "high"
+                                  ? "bg-red-100 text-red-800"
+                                  : task.priority === "medium"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-green-100 text-green-800"
+                              }`}
+                            >
+                              {task.priority === "high" ? "High" : task.priority === "medium" ? "Medium" : "Low"}
+                            </Badge>
                           </div>
                         </div>
                         <Calendar className="w-5 h-5 text-purple-500 flex-shrink-0" />

@@ -182,18 +182,36 @@ export default function CalendarPage() {
                           <p className="font-semibold text-sm text-gray-900 line-clamp-2">
                             {task.title}
                           </p>
-                          <p className="text-xs text-gray-600 mt-1 line-clamp-1">
-                            {task.description}
-                          </p>
-                          <Badge
-                            className={`mt-2 text-xs ${
-                              task.status === "completed"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-blue-100 text-blue-800"
-                            }`}
-                          >
-                            {task.status === "completed" ? "Completed" : "Pending"}
-                          </Badge>
+                          {task.description && (
+                            <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+                              {task.description}
+                            </p>
+                          )}
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            <Badge className="text-xs bg-purple-100 text-purple-800 border-0">
+                              {task.category}
+                            </Badge>
+                            <Badge
+                              className={`text-xs border-0 ${
+                                task.priority === "high"
+                                  ? "bg-red-100 text-red-800"
+                                  : task.priority === "medium"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-green-100 text-green-800"
+                              }`}
+                            >
+                              {task.priority === "high" ? "High" : task.priority === "medium" ? "Medium" : "Low"}
+                            </Badge>
+                            <Badge
+                              className={`text-xs border-0 ${
+                                task.status === "completed"
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {task.status === "completed" ? "Completed" : "Pending"}
+                            </Badge>
+                          </div>
                         </div>
                       </Link>
                     ))}
