@@ -94,6 +94,22 @@ export function Layout({ children }: LayoutProps) {
               </Button>
             </Link>
 
+            {/* Theme Toggle */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={toggleTheme}
+              className="gap-2"
+              title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            >
+              {theme === "light" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+              <span className="hidden sm:inline text-xs">{theme === "light" ? "Dark" : "Light"}</span>
+            </Button>
+
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
