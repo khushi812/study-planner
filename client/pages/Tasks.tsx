@@ -133,15 +133,18 @@ export default function Tasks() {
                           {task.title}
                         </h3>
                       </Link>
-                      <p
-                        className={`text-sm mt-1 ${
-                          task.status === "completed"
-                            ? "text-gray-400"
-                            : "text-gray-600"
-                        }`}
-                      >
-                        {task.description}
-                      </p>
+                      {task.description && (
+                        <p
+                          className={`text-sm mt-1 line-clamp-2 ${
+                            task.status === "completed"
+                              ? "text-gray-400"
+                              : "text-gray-600"
+                          }`}
+                          title={task.description}
+                        >
+                          {task.description}
+                        </p>
+                      )}
                       <div className="mt-3 flex flex-wrap gap-2 items-center">
                         <Badge
                           variant="outline"
@@ -155,6 +158,27 @@ export default function Tasks() {
                           {formatDistanceToNow(task.dueDate, {
                             addSuffix: true,
                           })}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className="bg-purple-50 text-purple-700 border-purple-300"
+                        >
+                          {task.category}
+                        </Badge>
+                        <Badge
+                          className={`border-0 ${
+                            task.priority === "high"
+                              ? "bg-red-100 text-red-800"
+                              : task.priority === "medium"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-green-100 text-green-800"
+                          }`}
+                        >
+                          {task.priority === "high"
+                            ? "High Priority"
+                            : task.priority === "medium"
+                            ? "Medium Priority"
+                            : "Low Priority"}
                         </Badge>
                         {task.status === "completed" && (
                           <Badge className="bg-green-100 text-green-800 border-0">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,8 @@ import {
   LogOut,
   Plus,
   ListTodo,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -29,6 +32,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -54,12 +58,7 @@ export function Layout({ children }: LayoutProps) {
       <header className="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-200">
         <div className="flex items-center justify-between px-4 py-3 md:px-6">
           <Link to="/dashboard" className="flex items-center gap-3">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets%2Fd184cc74457542049a205d6b6ee78956%2Fd4660782c6d14f9a9168285b4a5acb3a?format=webp&width=800&height=1200"
-              alt="StudyPlanner Logo"
-              className="h-10 w-10 object-contain"
-            />
-            <span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hidden sm:inline">
+            <span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               StudyPlanner
             </span>
           </Link>
@@ -95,6 +94,22 @@ export function Layout({ children }: LayoutProps) {
               </Button>
             </Link>
 
+            {/* Theme Toggle */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={toggleTheme}
+              className="gap-2"
+              title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            >
+              {theme === "light" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+              <span className="hidden sm:inline text-xs">{theme === "light" ? "Dark" : "Light"}</span>
+            </Button>
+
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -115,11 +130,12 @@ export function Layout({ children }: LayoutProps) {
                   <p className="text-xs text-gray-500">{user?.email}</p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/profile" className="flex items-center gap-2 cursor-pointer">
-                    <User className="w-4 h-4" />
-                    <span>Profile Settings</span>
-                  </Link>
+                <DropdownMenuItem
+                  onClick={() => navigate("/profile")}
+                  className="flex items-center gap-2 cursor-pointer"
+                >
+                  <User className="w-4 h-4" />
+                  <span>Profile Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -176,7 +192,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white mt-12">
         <div className="max-w-7xl mx-auto px-4 py-6 md:px-6 lg:px-8 text-center text-sm text-gray-600">
-          <p>© 2024 StudyPlanner. Your Academic Success Partner.</p>
+          <p>© 2026 StudyPlanner. Your Academic Success Partner.</p>
         </div>
       </footer>
     </div>

@@ -9,12 +9,7 @@ export default function Landing() {
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4 md:px-6 lg:px-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets%2Fd184cc74457542049a205d6b6ee78956%2Fd4660782c6d14f9a9168285b4a5acb3a?format=webp&width=800&height=1200"
-              alt="StudyPlanner Logo"
-              className="h-10 w-10 object-contain"
-            />
-            <span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hidden sm:inline">
+            <span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               StudyPlanner
             </span>
           </Link>
@@ -153,6 +148,44 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* About Section */}
+      <section id="about" className="bg-gray-50 py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
+                About
+                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent block">
+                  StudyPlanner
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 leading-relaxed">
+                StudyPlanner was created to solve a simple problem: students were struggling to keep track of their assignments, deadlines, and study schedules all in one place.
+              </p>
+              <p className="text-lg text-gray-600 leading-relaxed">
+                Our mission is to help students stay organized, focused, and successful in their academic journey. We believe that the right tools can make all the difference in achieving your educational goals.
+              </p>
+              <div className="flex gap-8 pt-4">
+                <div>
+                  <p className="text-3xl font-bold text-blue-600">10K+</p>
+                  <p className="text-gray-600">Active Students</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-purple-600">50K+</p>
+                  <p className="text-gray-600">Tasks Completed</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl p-8 h-96 flex items-center justify-center">
+              <div className="text-center">
+                <BookOpen className="w-24 h-24 text-blue-600 mx-auto mb-4" />
+                <p className="text-gray-600 text-lg">Your Academic Success Partner</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section id="features" className="bg-white py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
@@ -264,7 +297,7 @@ export default function Landing() {
           </div>
 
           <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-sm">&copy; 2024 StudyPlanner. All rights reserved.</p>
+            <p className="text-sm">&copy; 2026 StudyPlanner. All rights reserved.</p>
             <div className="flex gap-6 mt-4 md:mt-0">
               <a href="#" className="hover:text-white transition">Twitter</a>
               <a href="#" className="hover:text-white transition">Facebook</a>
