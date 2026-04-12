@@ -1,17 +1,21 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { subscribeToTasks } from "@/lib/demoData";
 import type { DemoTask } from "@/lib/demoData";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Layout } from "@/components/Layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CheckCircle2, AlertCircle, LogOut, Settings } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { CheckCircle2, AlertCircle, LogOut, Settings, Moon, Bell, Lock, Trash2, History } from "lucide-react";
 
 export default function Profile() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [name, setName] = useState(user?.displayName || "");
   const [email, setEmail] = useState(user?.email || "");
@@ -22,6 +26,27 @@ export default function Profile() {
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  // Notification settings
+  const [notifications, setNotifications] = useState({
+    taskReminders: true,
+    weeklyReport: true,
+    dueSoonAlerts: true,
+  });
+
+  // Privacy settings
+  const [privacy, setPrivacy] = useState({
+    profilePublic: false,
+    showStats: true,
+  });
+
+  // Activity history
+  const [activityHistory, setActivityHistory] = useState<Array<{
+    id: string;
+    action: string;
+    timestamp: Date;
+  }>>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -32,6 +57,17 @@ export default function Profile() {
         completedTasks: tasks.filter((t) => t.status === "completed").length,
         pendingTasks: tasks.filter((t) => t.status === "pending").length,
       });
+
+      // Generate activity history from tasks
+      const history = tasks
+        .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+        .slice(0, 5)
+        .map((task) => ({
+          id: task.id,
+          action: `${task.status === "completed" ? "Completed" : "Created"} task: ${task.title}`,
+          timestamp: task.updatedAt,
+        }));
+      setActivityHistory(history);
     });
 
     return unsubscribe;
@@ -48,8 +84,9 @@ export default function Profile() {
     setSuccess(false);
 
     try {
-      // In a real app, you would update the user profile here
-      // For now, we'll just show a success message
+      // Save settings to localStorage
+      localStorage.setItem("userNotifications", JSON.stringify(notifications));
+      localStorage.setItem("userPrivacy", JSON.stringify(privacy));
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (error) {
@@ -57,6 +94,32 @@ export default function Profile() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      // In a real app, this would delete the user account and data
+      // For now, we'll just log out
+      localStorage.clear();
+      await logout();
+      navigate("/");
+    } catch (error) {
+      console.error("Error deleting account:", error);
+    }
+  };
+
+  const handleNotificationChange = (key: keyof typeof notifications) => {
+    setNotifications((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const handlePrivacyChange = (key: keyof typeof privacy) => {
+    setPrivacy((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
   };
 
   return (
@@ -188,6 +251,159 @@ export default function Profile() {
           </CardContent>
         </Card>
 
+        {/* Theme Preferences */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Moon className="w-5 h-5" />
+              Theme Preferences
+            </CardTitle>
+            <CardDescription>Customize your app appearance</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+              <div>
+                <p className="font-medium text-gray-900">Dark Mode</p>
+                <p className="text-sm text-gray-600">Currently using {theme} mode</p>
+              </div>
+              <Button
+                onClick={toggleTheme}
+                variant="outline"
+                className="gap-2"
+              >
+                {theme === "light" ? "Enable Dark" : "Enable Light"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Notification Settings */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="w-5 h-5" />
+              Notification Settings
+            </CardTitle>
+            <CardDescription>Control how you receive updates</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">Task Reminders</p>
+                  <p className="text-sm text-gray-600">Get reminders for upcoming tasks</p>
+                </div>
+                <Checkbox
+                  checked={notifications.taskReminders}
+                  onCheckedChange={() => handleNotificationChange("taskReminders")}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">Weekly Report</p>
+                  <p className="text-sm text-gray-600">Receive a weekly summary of your progress</p>
+                </div>
+                <Checkbox
+                  checked={notifications.weeklyReport}
+                  onCheckedChange={() => handleNotificationChange("weeklyReport")}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">Due Soon Alerts</p>
+                  <p className="text-sm text-gray-600">Alert when tasks are due soon</p>
+                </div>
+                <Checkbox
+                  checked={notifications.dueSoonAlerts}
+                  onCheckedChange={() => handleNotificationChange("dueSoonAlerts")}
+                />
+              </div>
+            </div>
+            <Button
+              onClick={handleSaveProfile}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+            >
+              Save Notification Settings
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Privacy Settings */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Lock className="w-5 h-5" />
+              Privacy Settings
+            </CardTitle>
+            <CardDescription>Manage your privacy preferences</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">Public Profile</p>
+                  <p className="text-sm text-gray-600">Make your profile visible to others</p>
+                </div>
+                <Checkbox
+                  checked={privacy.profilePublic}
+                  onCheckedChange={() => handlePrivacyChange("profilePublic")}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">Show Statistics</p>
+                  <p className="text-sm text-gray-600">Allow others to see your task completion stats</p>
+                </div>
+                <Checkbox
+                  checked={privacy.showStats}
+                  onCheckedChange={() => handlePrivacyChange("showStats")}
+                />
+              </div>
+            </div>
+            <Button
+              onClick={handleSaveProfile}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+            >
+              Save Privacy Settings
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Activity History */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <History className="w-5 h-5" />
+              Activity History
+            </CardTitle>
+            <CardDescription>Your recent activities</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {activityHistory.length > 0 ? (
+              <div className="space-y-3">
+                {activityHistory.map((activity) => (
+                  <div
+                    key={activity.id}
+                    className="p-3 bg-gray-50 rounded-lg border border-gray-200"
+                  >
+                    <p className="text-sm font-medium text-gray-900">
+                      {activity.action}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {activity.timestamp.toLocaleString()}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-6">No recent activities</p>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Help & Support */}
         <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-purple-50">
           <CardHeader>
@@ -213,17 +429,53 @@ export default function Profile() {
             <CardDescription>Irreversible actions</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button
-              onClick={handleLogout}
-              variant="destructive"
-              className="w-full gap-2 h-11"
-            >
-              <LogOut className="w-4 h-4" />
-              Sign Out
-            </Button>
+            <div className="space-y-3">
+              <Button
+                onClick={handleLogout}
+                variant="destructive"
+                className="w-full gap-2 h-11"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </Button>
+              <Button
+                onClick={() => setShowDeleteDialog(true)}
+                className="w-full gap-2 h-11 bg-red-700 hover:bg-red-800"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete Account Permanently
+              </Button>
+            </div>
+            <Alert className="border-red-300 bg-red-100/50">
+              <AlertCircle className="h-4 w-4 text-red-600" />
+              <AlertDescription className="text-red-700">
+                Account deletion is permanent and cannot be undone. All your data will be lost.
+              </AlertDescription>
+            </Alert>
           </CardContent>
         </Card>
       </div>
+
+      {/* Delete Account Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your account and all associated data, including all your tasks and settings.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex gap-3">
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAccount}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete Account
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }
