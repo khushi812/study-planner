@@ -45,7 +45,7 @@ export default function Profile() {
   const [activityHistory, setActivityHistory] = useState<Array<{
     id: string;
     action: string;
-    timestamp: Date;
+    timestamp: string;
   }>>([]);
 
   useEffect(() => {
@@ -60,14 +60,38 @@ export default function Profile() {
 
       // Generate activity history from tasks
       const history = tasks
-        .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-        .slice(0, 5)
-        .map((task) => ({
-          id: task.id,
-          action: `${task.status === "completed" ? "Completed" : "Created"} task: ${task.title}`,
-          timestamp: task.updatedAt,
-        }));
-      setActivityHistory(history);
+        .sort((a, b) => {
+          const aTime = new Date(b.updatedAt).getTime();
+          const bTime = new Date(a.updatedAt).getTime();
+          return aTime - bTime;
+        })
+        .slice(0, 10)
+        .map((task) => {
+          const timestamp = new Date(task.updatedAt);
+          return {
+            id: task.id,
+            action: `${task.status === "completed" ? "✓ Completed" : "+ Created"} task: ${task.title}`,
+            timestamp: timestamp.toLocaleDateString() + " " + timestamp.toLocaleTimeString(),
+          };
+        });
+
+      if (history.length === 0 && tasks.length > 0) {
+        // Fallback: create activity from task creation time
+        const fallbackHistory = tasks
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 10)
+          .map((task) => {
+            const timestamp = new Date(task.createdAt);
+            return {
+              id: task.id,
+              action: `+ Created task: ${task.title}`,
+              timestamp: timestamp.toLocaleDateString() + " " + timestamp.toLocaleTimeString(),
+            };
+          });
+        setActivityHistory(fallbackHistory);
+      } else {
+        setActivityHistory(history);
+      }
     });
 
     return unsubscribe;
@@ -384,22 +408,25 @@ export default function Profile() {
           <CardContent>
             {activityHistory.length > 0 ? (
               <div className="space-y-3">
-                {activityHistory.map((activity) => (
+                {activityHistory.map((activity, index) => (
                   <div
-                    key={activity.id}
-                    className="p-3 bg-gray-50 rounded-lg border border-gray-200"
+                    key={`${activity.id}-${index}`}
+                    className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors"
                   >
                     <p className="text-sm font-medium text-gray-900">
                       {activity.action}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {activity.timestamp.toLocaleString()}
+                      {activity.timestamp}
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500 text-center py-6">No recent activities</p>
+              <div className="text-center py-6">
+                <p className="text-gray-500">No recent activities yet</p>
+                <p className="text-xs text-gray-400 mt-2">Activities will appear here as you create and complete tasks</p>
+              </div>
             )}
           </CardContent>
         </Card>
